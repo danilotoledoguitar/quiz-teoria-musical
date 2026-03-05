@@ -306,7 +306,7 @@ export default function QuizPage() {
           margin: "0 auto",
         }}
       >
-        <h1 style={{ color: "#a855f7" }}>Treino de Teoria Musical</h1>
+        <h1 style={{ color: "#a855f7" }}>Treino de Teoria</h1>
         <p>
           Não encontrei questões no WordPress. Verifique se você tem questões
           publicadas e se a API está funcionando.
