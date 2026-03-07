@@ -812,11 +812,12 @@ export default function QuizPage() {
       <section>
         {isInterativo ? (
           <StaffPicker
-            mode={isAcordeInterativo ? "chord" : "scale"}
-            maxNotes={maxNotes || (isAcordeInterativo ? 3 : 8)}
-            targetNotesText={alvoNotas}
-            onResult={(ok) => registrarResultado(ok)}
-          />
+  key={questao?.id}
+  mode={isAcordeInterativo ? "chord" : "scale"}
+  maxNotes={maxNotes || (isAcordeInterativo ? 3 : 8)}
+  targetNotesText={alvoNotas}
+  onResult={(ok) => registrarResultado(ok)}
+/>
         ) : (
           <>
             {opcoes.length === 0 ? (

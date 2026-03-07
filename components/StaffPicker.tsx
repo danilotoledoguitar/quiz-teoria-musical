@@ -1,68 +1,103 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Mode = "chord" | "scale";
 
 function normalizeNote(input: string) {
-  const s = input.trim().toUpperCase().replace(/[0-9]/g, "");
+  const s = input.trim().replace(/[0-9]/g, "");
   if (!s) return "";
-  const m = s.match(/^([A-G])([#B])?$/);
+
+  const m = s.match(/^([A-Ga-g])([#b])?$/);
   if (!m) return "";
-  const letter = m[1];
-  const acc = m[2] === "B" ? "b" : m[2] || "";
-  return letter + acc;
+
+  const letter = m[1].toUpperCase();
+  const accidental = m[2] || "";
+  return `${letter}${accidental}`;
 }
 
-const SHARP_EQUIV: Record<string, string> = {
+// normalização enharmônica para comparar respostas
+const CANONICAL_MAP: Record<string, string> = {
+  C: "C",
+  "B#": "C",
+
+  "C#": "C#",
   Db: "C#",
+
+  D: "D",
+
+  "D#": "D#",
   Eb: "D#",
+
+  E: "E",
+  Fb: "E",
+
+  F: "F",
+  "E#": "F",
+
+  "F#": "F#",
   Gb: "F#",
+
+  G: "G",
+
+  "G#": "G#",
   Ab: "G#",
+
+  A: "A",
+
+  "A#": "A#",
   Bb: "A#",
+
+  B: "B",
+  Cb: "B",
 };
 
 function canonical(pc: string) {
   const n = normalizeNote(pc);
-  if (!n) return "";
-  if (n.includes("b")) return SHARP_EQUIV[n] || n;
-  return n;
+  return CANONICAL_MAP[n] || n;
 }
 
 function parseTarget(text: string) {
   return text
     .split(/[\n,]+/)
     .flatMap((v) => v.split(/\s+/))
-    .map((v) => canonical(v))
+    .map((v) => normalizeNote(v))
     .filter(Boolean);
 }
 
-type NoteBtn = { label: string; canon: string };
+type NoteBtn = {
+  label: string;
+  canon: string;
+};
 
 const NATURALS: NoteBtn[] = [
-  { label: "C", canon: "C" },
-  { label: "D", canon: "D" },
-  { label: "E", canon: "E" },
-  { label: "F", canon: "F" },
-  { label: "G", canon: "G" },
-  { label: "A", canon: "A" },
-  { label: "B", canon: "B" },
+  { label: "C", canon: canonical("C") },
+  { label: "D", canon: canonical("D") },
+  { label: "E", canon: canonical("E") },
+  { label: "F", canon: canonical("F") },
+  { label: "G", canon: canonical("G") },
+  { label: "A", canon: canonical("A") },
+  { label: "B", canon: canonical("B") },
 ];
 
 const SHARPS: NoteBtn[] = [
-  { label: "C#", canon: "C#" },
-  { label: "D#", canon: "D#" },
-  { label: "F#", canon: "F#" },
-  { label: "G#", canon: "G#" },
-  { label: "A#", canon: "A#" },
+  { label: "C#", canon: canonical("C#") },
+  { label: "D#", canon: canonical("D#") },
+  { label: "E#", canon: canonical("E#") },
+  { label: "F#", canon: canonical("F#") },
+  { label: "G#", canon: canonical("G#") },
+  { label: "A#", canon: canonical("A#") },
+  { label: "B#", canon: canonical("B#") },
 ];
 
 const FLATS: NoteBtn[] = [
-  { label: "Db", canon: "C#" },
-  { label: "Eb", canon: "D#" },
-  { label: "Gb", canon: "F#" },
-  { label: "Ab", canon: "G#" },
-  { label: "Bb", canon: "A#" },
+  { label: "Cb", canon: canonical("Cb") },
+  { label: "Db", canon: canonical("Db") },
+  { label: "Eb", canon: canonical("Eb") },
+  { label: "Fb", canon: canonical("Fb") },
+  { label: "Gb", canon: canonical("Gb") },
+  { label: "Ab", canon: canonical("Ab") },
+  { label: "Bb", canon: canonical("Bb") },
 ];
 
 type Picked = {
@@ -82,11 +117,22 @@ export default function StaffPicker({
   mode: Mode;
   onResult?: (ok: boolean) => void;
 }) {
-  const target = useMemo(() => parseTarget(targetNotesText), [targetNotesText]);
+  const targetOriginal = useMemo(() => parseTarget(targetNotesText), [targetNotesText]);
+  const targetCanonical = useMemo(
+    () => targetOriginal.map((n) => canonical(n)),
+    [targetOriginal]
+  );
 
   const [picked, setPicked] = useState<Picked[]>([]);
   const [done, setDone] = useState(false);
   const [ok, setOk] = useState<boolean | null>(null);
+
+  // reseta completamente quando muda a questão
+  useEffect(() => {
+    setPicked([]);
+    setDone(false);
+    setOk(null);
+  }, [targetNotesText, maxNotes, mode]);
 
   const width = 600;
   const height = 240;
@@ -112,55 +158,80 @@ export default function StaffPicker({
     return lines;
   }
 
+  // acorde: 1ª nota mais grave e as outras sobem
   function indexForOrder(order: number) {
     const base = 12;
     const step = 2;
     return base - order * step;
   }
 
-  function indexForCanon(canonPc: string) {
-    const letter = canonPc[0];
+  // escala/melodia: posição correta pela LETRA na clave de sol
+  // F top line = 0
+  // E top space = 1
+  // D = 2
+  // C = 3
+  // B middle line = 4
+  // A = 5
+  // G = 6
+  // F = 7
+  // E bottom line = 8
+  // D = 9
+  // C = 10
+  function indexForLabel(label: string) {
+    const letter = normalizeNote(label)[0];
+
     const map: Record<string, number> = {
-      C: 6,
-      D: 5,
-      E: 4,
-      F: 3,
-      G: 2,
-      A: 1,
-      B: 0,
+      C: 10,
+      D: 9,
+      E: 8,
+      F: 7,
+      G: 6,
+      A: 5,
+      B: 4,
     };
-    return map[letter] ?? 4;
+
+    return map[letter] ?? 8;
   }
 
   function toggleNote(btn: NoteBtn) {
     if (done) return;
 
-    const idx = picked.findIndex((p) => p.canon === btn.canon);
+    const idx = picked.findIndex((p) => p.label === btn.label);
     if (idx >= 0) {
       const copy = [...picked];
       copy.splice(idx, 1);
-      const re = copy.map((p, i) => ({ ...p, order: i }));
-      setPicked(re);
+      const reindexed = copy.map((p, i) => ({ ...p, order: i }));
+      setPicked(reindexed);
       return;
     }
 
     if (picked.length >= maxNotes) return;
 
-    setPicked([...picked, { canon: btn.canon, label: btn.label, order: picked.length }]);
+    setPicked([
+      ...picked,
+      {
+        canon: btn.canon,
+        label: btn.label,
+        order: picked.length,
+      },
+    ]);
   }
 
   function confirmar() {
     if (done) return;
 
-    const chosen = picked.map((p) => p.canon);
+    const chosenCanon = picked.map((p) => p.canon);
 
     let result = false;
+
     if (mode === "chord") {
-      const a = new Set(chosen);
-      const b = new Set(target);
+      const a = new Set(chosenCanon);
+      const b = new Set(targetCanonical);
       result = a.size === b.size && [...a].every((v) => b.has(v));
     } else {
-      result = chosen.length === target.length && chosen.every((v, i) => v === target[i]);
+      result =
+        chosenCanon.length === targetCanonical.length &&
+        chosenCanon.every((v, i) => v === targetCanonical[i]);
     }
 
     setDone(true);
@@ -178,7 +249,9 @@ export default function StaffPicker({
 
   const notesForDraw = useMemo(() => {
     return picked.map((p) => {
-      const index = mode === "chord" ? indexForOrder(p.order) : indexForCanon(p.canon);
+      const index =
+        mode === "chord" ? indexForOrder(p.order) : indexForLabel(p.label);
+
       return { ...p, index };
     });
   }, [picked, mode]);
@@ -206,7 +279,8 @@ export default function StaffPicker({
       </div>
 
       <div style={{ marginTop: 10, opacity: 0.9, fontSize: 14, lineHeight: 1.4 }}>
-        <b>Selecionado:</b> {picked.length ? picked.map((p) => p.label).join(" - ") : "—"}
+        <b>Selecionado:</b>{" "}
+        {picked.length ? picked.map((p) => p.label).join(" - ") : "—"}
       </div>
 
       <div
@@ -218,14 +292,14 @@ export default function StaffPicker({
           background: "rgba(255,255,255,0.03)",
         }}
       >
-        <svg width="100%" viewBox={`0 0 ${width} ${height}`} style={{ display: "block" }}>
+        <svg width="100%" viewBox={`0 0 ${600} ${240}`} style={{ display: "block" }}>
           {[0, 1, 2, 3, 4].map((i) => {
             const y = staffTop + i * lineSpacing;
             return (
               <line
                 key={i}
                 x1="40"
-                x2={width - 40}
+                x2={560}
                 y1={y}
                 y2={y}
                 stroke="rgba(255,255,255,0.25)"
@@ -250,7 +324,7 @@ export default function StaffPicker({
             const ledgers = ledgerLineIndicesFor(p.index);
 
             return (
-              <g key={`${p.canon}-${p.order}`}>
+              <g key={`${p.label}-${p.order}`}>
                 {ledgers.map((li) => {
                   const ly = yFromIndex(li);
                   return (
@@ -315,8 +389,8 @@ export default function StaffPicker({
       <div style={{ marginTop: 10, opacity: 0.85, fontSize: 13, lineHeight: 1.4 }}>
         <b>Alvo:</b>{" "}
         {mode === "chord"
-          ? Array.from(new Set(target)).join(" - ")
-          : target.join(" - ")}
+          ? targetOriginal.join(" - ")
+          : targetOriginal.join(" - ")}
       </div>
     </div>
   );
@@ -346,7 +420,7 @@ function Row({
         }}
       >
         {notes.map((btn) => {
-          const active = picked.some((p) => p.canon === btn.canon);
+          const active = picked.some((p) => p.label === btn.label);
           return (
             <button
               key={btn.label}
