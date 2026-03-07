@@ -69,7 +69,7 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
           display: "flex",
           alignItems: "center",
@@ -78,6 +78,7 @@ export default function QuizPage() {
       >
         <div
           style={{
+            width: "100%",
             maxWidth: 520,
             textAlign: "center",
             border: "1px solid rgba(168,85,247,0.25)",
@@ -145,7 +146,6 @@ export default function QuizPage() {
     if (typeof window === "undefined") return;
 
     const salvo = window.localStorage.getItem("dtg_melhor_resultado");
-
     if (salvo) {
       setMelhorResultado(Number(salvo));
     }
@@ -347,7 +347,7 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
         }}
       >
@@ -363,9 +363,10 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
-          maxWidth: 900,
+          maxWidth: 700,
+          width: "100%",
           margin: "0 auto",
         }}
       >
@@ -386,19 +387,16 @@ export default function QuizPage() {
             minHeight: "100vh",
             background: "#0d0d0d",
             color: "white",
-            padding: 24,
+            padding: 20,
             fontFamily: "Arial, sans-serif",
-            maxWidth: 900,
+            maxWidth: 700,
+            width: "100%",
             margin: "0 auto",
           }}
         >
           <h1 style={{ color: "#a855f7" }}>Treino de Teoria Musical</h1>
           <p>
             Não encontrei nenhuma <b>categoria</b> nas suas questões.
-          </p>
-          <p style={{ opacity: 0.85 }}>
-            Edite uma questão no WordPress e selecione um valor no campo{" "}
-            <b>Categoria</b>.
           </p>
         </main>
       );
@@ -410,16 +408,17 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
-          maxWidth: 900,
+          maxWidth: 700,
+          width: "100%",
           margin: "0 auto",
           display: "grid",
           placeItems: "center",
         }}
       >
         <div style={{ width: "100%" }}>
-          <h1 style={{ color: "#a855f7", margin: "0 0 10px 0" }}>
+          <h1 style={{ color: "#a855f7", margin: "0 0 10px 0", fontSize: 30 }}>
             Treino de Teoria Musical
           </h1>
           <p style={{ opacity: 0.85, marginTop: 0 }}>
@@ -438,13 +437,14 @@ export default function QuizPage() {
                   onClick={() => setCategoria(c)}
                   style={{
                     textAlign: "left",
-                    padding: "14px 16px",
+                    padding: "16px 14px",
                     borderRadius: 14,
                     border: "1px solid rgba(168,85,247,0.3)",
                     background: "rgba(255,255,255,0.03)",
                     color: "white",
                     cursor: "pointer",
                     fontSize: 16,
+                    lineHeight: 1.4,
                   }}
                 >
                   {labelCategoria(c)}
@@ -469,16 +469,17 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
-          maxWidth: 900,
+          maxWidth: 700,
+          width: "100%",
           margin: "0 auto",
           display: "grid",
           placeItems: "center",
         }}
       >
         <div style={{ width: "100%" }}>
-          <h1 style={{ color: "#a855f7", margin: "0 0 10px 0" }}>
+          <h1 style={{ color: "#a855f7", margin: "0 0 10px 0", fontSize: 28 }}>
             {labelCategoria(categoria)}
           </h1>
           <p style={{ opacity: 0.85, marginTop: 0 }}>
@@ -490,12 +491,13 @@ export default function QuizPage() {
             style={{
               marginTop: 6,
               marginBottom: 14,
-              padding: "8px 12px",
+              padding: "10px 12px",
               borderRadius: 12,
               border: "1px solid rgba(168,85,247,0.25)",
               background: "transparent",
               color: "white",
               cursor: "pointer",
+              fontSize: 15,
             }}
           >
             ← Trocar categoria
@@ -515,13 +517,14 @@ export default function QuizPage() {
                   onClick={() => setNivel(n)}
                   style={{
                     textAlign: "left",
-                    padding: "14px 16px",
+                    padding: "16px 14px",
                     borderRadius: 14,
                     border: "1px solid rgba(168,85,247,0.3)",
                     background: "rgba(255,255,255,0.03)",
                     color: "white",
                     cursor: "pointer",
                     fontSize: 16,
+                    lineHeight: 1.4,
                   }}
                 >
                   {labelNivel(n)}
@@ -544,51 +547,18 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
-          maxWidth: 900,
+          maxWidth: 700,
+          width: "100%",
           margin: "0 auto",
         }}
       >
         <h1 style={{ color: "#a855f7" }}>Treino de Teoria Musical</h1>
-        {modo === "erradas" ? (
-          <p>Não há questões para revisar.</p>
-        ) : (
-          <p>
-            Não encontrei questões para <b>{labelCategoria(categoria)}</b> no
-            nível <b>{labelNivel(nivel)}</b>.
-          </p>
-        )}
-
-        <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-          <button
-            onClick={voltarNiveis}
-            style={{
-              padding: "10px 14px",
-              borderRadius: 12,
-              border: "none",
-              background: "#a855f7",
-              color: "white",
-              cursor: "pointer",
-            }}
-          >
-            Trocar nível
-          </button>
-
-          <button
-            onClick={voltarCategorias}
-            style={{
-              padding: "10px 14px",
-              borderRadius: 12,
-              border: "1px solid rgba(168,85,247,0.25)",
-              background: "transparent",
-              color: "white",
-              cursor: "pointer",
-            }}
-          >
-            Trocar categoria
-          </button>
-        </div>
+        <p>
+          Não encontrei questões para <b>{labelCategoria(categoria)}</b> no nível{" "}
+          <b>{labelNivel(nivel)}</b>.
+        </p>
       </main>
     );
   }
@@ -600,23 +570,23 @@ export default function QuizPage() {
           minHeight: "100vh",
           background: "#0d0d0d",
           color: "white",
-          padding: 24,
+          padding: 20,
           fontFamily: "Arial, sans-serif",
-          maxWidth: 900,
+          maxWidth: 700,
+          width: "100%",
           margin: "0 auto",
           display: "grid",
           placeItems: "center",
         }}
       >
         <div style={{ width: "100%" }}>
-          <h1 style={{ color: "#a855f7", margin: "0 0 10px 0" }}>
+          <h1 style={{ color: "#a855f7", margin: "0 0 10px 0", fontSize: 30 }}>
             {modo === "erradas" ? "Revisão finalizada!" : "Você terminou!"}
           </h1>
 
-          <p style={{ opacity: 0.9, marginTop: 0 }}>
+          <p style={{ opacity: 0.9, marginTop: 0, lineHeight: 1.4 }}>
             <b>{labelCategoria(categoria)}</b> · Nível:{" "}
             <b>{labelNivel(nivel)}</b>
-            {modo === "erradas" ? " · Revisão: erradas" : ""}
           </p>
 
           <div
@@ -645,58 +615,37 @@ export default function QuizPage() {
                 Erradas: <b>{errosIds.length}</b>
               </div>
             )}
-
-            {modo === "erradas" && (
-              <div style={{ marginTop: 10, opacity: 0.85 }}>
-                Erradas nesta revisão: <b>{errosIds.length}</b>
-              </div>
-            )}
           </div>
 
-          <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+          <div style={{ display: "grid", gap: 10, marginTop: 16 }}>
             {modo === "normal" && (
               <button
                 onClick={refazerErradas}
                 disabled={errosIds.length === 0}
                 style={{
-                  padding: "10px 14px",
+                  padding: "14px 14px",
                   borderRadius: 12,
                   border: "none",
                   background: errosIds.length === 0 ? "#5b3a7a" : "#a855f7",
                   color: "white",
                   cursor: errosIds.length === 0 ? "not-allowed" : "pointer",
+                  fontSize: 16,
                 }}
               >
                 Refazer erradas
               </button>
             )}
 
-            {modo === "erradas" && (
-              <button
-                onClick={refazerErradas}
-                disabled={errosIds.length === 0}
-                style={{
-                  padding: "10px 14px",
-                  borderRadius: 12,
-                  border: "none",
-                  background: errosIds.length === 0 ? "#5b3a7a" : "#a855f7",
-                  color: "white",
-                  cursor: errosIds.length === 0 ? "not-allowed" : "pointer",
-                }}
-              >
-                Revisar erradas de novo
-              </button>
-            )}
-
             <button
               onClick={refazerTudo}
               style={{
-                padding: "10px 14px",
+                padding: "14px 14px",
                 borderRadius: 12,
                 border: "1px solid rgba(168,85,247,0.25)",
                 background: "transparent",
                 color: "white",
                 cursor: "pointer",
+                fontSize: 16,
               }}
             >
               Refazer tudo
@@ -705,12 +654,13 @@ export default function QuizPage() {
             <button
               onClick={voltarNiveis}
               style={{
-                padding: "10px 14px",
+                padding: "14px 14px",
                 borderRadius: 12,
                 border: "1px solid rgba(168,85,247,0.25)",
                 background: "transparent",
                 color: "white",
                 cursor: "pointer",
+                fontSize: 16,
               }}
             >
               Trocar nível
@@ -719,12 +669,13 @@ export default function QuizPage() {
             <button
               onClick={voltarCategorias}
               style={{
-                padding: "10px 14px",
+                padding: "14px 14px",
                 borderRadius: 12,
                 border: "1px solid rgba(168,85,247,0.25)",
                 background: "transparent",
                 color: "white",
                 cursor: "pointer",
+                fontSize: 16,
               }}
             >
               Trocar categoria
@@ -744,31 +695,33 @@ export default function QuizPage() {
         minHeight: "100vh",
         background: "#0d0d0d",
         color: "white",
-        padding: 24,
+        padding: 16,
         fontFamily: "Arial, sans-serif",
-        maxWidth: 980,
+        maxWidth: 700,
+        width: "100%",
         margin: "0 auto",
       }}
     >
       <header
         style={{
           display: "flex",
+          flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "baseline",
-          gap: 12,
+          gap: 10,
           marginBottom: 10,
         }}
       >
         <div>
-          <h1 style={{ color: "#a855f7", margin: 0 }}>
+          <h1 style={{ color: "#a855f7", margin: 0, fontSize: 26 }}>
             {modo === "erradas" ? "Revisão das erradas" : "Treino de Teoria"}
           </h1>
-          <div style={{ opacity: 0.85, marginTop: 6 }}>
+          <div style={{ opacity: 0.85, marginTop: 6, lineHeight: 1.4 }}>
             <b>{labelCategoria(categoria)}</b> · Nível: <b>{labelNivel(nivel)}</b>
           </div>
         </div>
 
-        <div style={{ opacity: 0.85, textAlign: "right" }}>
+        <div style={{ opacity: 0.85, textAlign: "left" }}>
           Questão {indice + 1}/{questoes.length}
           <div style={{ marginTop: 6 }}>Pontos: {pontos}</div>
         </div>
@@ -792,7 +745,7 @@ export default function QuizPage() {
         <div
           style={{
             marginTop: 8,
-            height: 10,
+            height: 8,
             borderRadius: 999,
             background: "rgba(255,255,255,0.08)",
             overflow: "hidden",
@@ -811,16 +764,17 @@ export default function QuizPage() {
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+      <div style={{ display: "grid", gap: 10, marginBottom: 14 }}>
         <button
           onClick={voltarNiveis}
           style={{
-            padding: "8px 12px",
+            padding: "12px 12px",
             borderRadius: 12,
             border: "1px solid rgba(168,85,247,0.25)",
             background: "transparent",
             color: "white",
             cursor: "pointer",
+            fontSize: 15,
           }}
         >
           ← Trocar nível
@@ -829,12 +783,13 @@ export default function QuizPage() {
         <button
           onClick={voltarCategorias}
           style={{
-            padding: "8px 12px",
+            padding: "12px 12px",
             borderRadius: 12,
             border: "1px solid rgba(168,85,247,0.25)",
             background: "transparent",
             color: "white",
             cursor: "pointer",
+            fontSize: 15,
           }}
         >
           ← Trocar categoria
@@ -842,7 +797,9 @@ export default function QuizPage() {
       </div>
 
       <section style={{ marginBottom: 18 }}>
-        <h2 style={{ margin: "8px 0 14px 0" }}>{titulo}</h2>
+        <h2 style={{ margin: "8px 0 14px 0", fontSize: 22, lineHeight: 1.35 }}>
+          {titulo}
+        </h2>
 
         {questao?.acf?.tipo === "partitura" && questao?.acf?.musicxml && (
           <Score
@@ -894,7 +851,7 @@ export default function QuizPage() {
                       disabled={respondido}
                       style={{
                         textAlign: "left",
-                        padding: "12px 14px",
+                        padding: "16px 14px",
                         borderRadius: 12,
                         border,
                         background: bg,
@@ -902,6 +859,8 @@ export default function QuizPage() {
                         cursor: respondido ? "default" : "pointer",
                         opacity:
                           respondido && !ehSelecionada && !ehCorreta ? 0.75 : 1,
+                        fontSize: 16,
+                        lineHeight: 1.4,
                       }}
                     >
                       {op.texto}
@@ -919,17 +878,19 @@ export default function QuizPage() {
           </div>
         )}
 
-        <div style={{ marginTop: 16, display: "flex", gap: 10 }}>
+        <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
           <button
             onClick={proxima}
             disabled={!respondido}
             style={{
-              padding: "10px 14px",
+              padding: "16px 14px",
               borderRadius: 12,
               border: "none",
               background: !respondido ? "#5b3a7a" : "#a855f7",
               color: "white",
               cursor: !respondido ? "not-allowed" : "pointer",
+              fontSize: 16,
+              fontWeight: 700,
             }}
           >
             {indice >= questoes.length - 1 ? "Finalizar" : "Próxima"}

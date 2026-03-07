@@ -14,7 +14,6 @@ function normalizeNote(input: string) {
   return letter + acc;
 }
 
-// Canonical interno (preferimos sustenidos)
 const SHARP_EQUIV: Record<string, string> = {
   Db: "C#",
   Eb: "D#",
@@ -40,7 +39,6 @@ function parseTarget(text: string) {
 
 type NoteBtn = { label: string; canon: string };
 
-// Painel completo
 const NATURALS: NoteBtn[] = [
   { label: "C", canon: "C" },
   { label: "D", canon: "D" },
@@ -68,9 +66,9 @@ const FLATS: NoteBtn[] = [
 ];
 
 type Picked = {
-  canon: string;   // nota canonical (C, C#, D...)
-  label: string;   // o rótulo que o aluno clicou (Db ou C#)
-  order: number;   // ordem de seleção
+  canon: string;
+  label: string;
+  order: number;
 };
 
 export default function StaffPicker({
@@ -90,10 +88,9 @@ export default function StaffPicker({
   const [done, setDone] = useState(false);
   const [ok, setOk] = useState<boolean | null>(null);
 
-  // ===== Staff geometry (visual) =====
-  const width = 820;
-  const height = 260;
-  const staffTop = 70; // top line y
+  const width = 600;
+  const height = 240;
+  const staffTop = 70;
   const lineSpacing = 20;
   const halfStep = lineSpacing / 2;
 
@@ -115,20 +112,16 @@ export default function StaffPicker({
     return lines;
   }
 
-  // Para desenhar melhor no staff:
-  //  - Acorde: empilha grave->agudo por ordem
-  //  - Escala: desenha como melodia, usando um mapeamento fixo por letra
   function indexForOrder(order: number) {
-    const base = 12; // maior = mais grave
-    const step = 2;  // distância vertical entre as notas do acorde
+    const base = 12;
+    const step = 2;
     return base - order * step;
   }
 
   function indexForCanon(canonPc: string) {
-    // só para visual: mapeia pela letra para ficar no meio do pentagrama
-    const letter = canonPc[0]; // C D E F G A B
+    const letter = canonPc[0];
     const map: Record<string, number> = {
-      C: 6, // perto do meio
+      C: 6,
       D: 5,
       E: 4,
       F: 3,
@@ -139,10 +132,6 @@ export default function StaffPicker({
     return map[letter] ?? 4;
   }
 
-  function isPickedCanon(canonPc: string) {
-    return picked.some((p) => p.canon === canonPc);
-  }
-
   function toggleNote(btn: NoteBtn) {
     if (done) return;
 
@@ -150,7 +139,6 @@ export default function StaffPicker({
     if (idx >= 0) {
       const copy = [...picked];
       copy.splice(idx, 1);
-      // reindexa order para ficar certinho
       const re = copy.map((p, i) => ({ ...p, order: i }));
       setPicked(re);
       return;
@@ -188,7 +176,6 @@ export default function StaffPicker({
 
   const canConfirm = picked.length === maxNotes && !done;
 
-  // ===== Desenho das notas =====
   const notesForDraw = useMemo(() => {
     return picked.map((p) => {
       const index = mode === "chord" ? indexForOrder(p.order) : indexForCanon(p.canon);
@@ -196,16 +183,15 @@ export default function StaffPicker({
     });
   }, [picked, mode]);
 
-  // x: acorde empilhado (mesmo x), escala como melodia (x andando)
   function xFor(order: number) {
     if (mode === "chord") return width / 2;
-    return 250 + order * 52; // melodia
+    return 170 + order * 40;
   }
 
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <div style={{ opacity: 0.85 }}>
+        <div style={{ opacity: 0.85, fontSize: 15, lineHeight: 1.4 }}>
           Selecione <b>{maxNotes}</b> notas{" "}
           <span style={{ opacity: 0.75 }}>
             ({mode === "chord" ? "acorde" : "escala"})
@@ -213,19 +199,16 @@ export default function StaffPicker({
         </div>
       </div>
 
-      {/* Painel de notas */}
       <div style={{ marginTop: 10, display: "grid", gap: 10 }}>
         <Row title="Naturais" notes={NATURALS} picked={picked} done={done} onToggle={toggleNote} />
         <Row title="Sustenidos" notes={SHARPS} picked={picked} done={done} onToggle={toggleNote} />
         <Row title="Bemóis" notes={FLATS} picked={picked} done={done} onToggle={toggleNote} />
       </div>
 
-      <div style={{ marginTop: 10, opacity: 0.9, fontSize: 14 }}>
-        <b>Selecionado:</b>{" "}
-        {picked.length ? picked.map((p) => p.label).join(" - ") : "—"}
+      <div style={{ marginTop: 10, opacity: 0.9, fontSize: 14, lineHeight: 1.4 }}>
+        <b>Selecionado:</b> {picked.length ? picked.map((p) => p.label).join(" - ") : "—"}
       </div>
 
-      {/* Pentagrama (visual) */}
       <div
         style={{
           marginTop: 10,
@@ -236,7 +219,6 @@ export default function StaffPicker({
         }}
       >
         <svg width="100%" viewBox={`0 0 ${width} ${height}`} style={{ display: "block" }}>
-          {/* linhas */}
           {[0, 1, 2, 3, 4].map((i) => {
             const y = staffTop + i * lineSpacing;
             return (
@@ -252,18 +234,16 @@ export default function StaffPicker({
             );
           })}
 
-          {/* clave */}
           <text
-            x="58"
+            x="50"
             y={staffTop + 3 * lineSpacing - 5}
-            fontSize="58"
+            fontSize="52"
             fill="rgba(255,255,255,0.55)"
             fontFamily="serif"
           >
             𝄞
           </text>
 
-          {/* notas */}
           {notesForDraw.map((p) => {
             const y = yFromIndex(p.index);
             const x = xFor(p.order);
@@ -296,17 +276,19 @@ export default function StaffPicker({
         </svg>
       </div>
 
-      <div style={{ marginTop: 10, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+      <div style={{ marginTop: 10, display: "grid", gap: 10 }}>
         <button
           onClick={confirmar}
           disabled={!canConfirm}
           style={{
-            padding: "10px 14px",
+            padding: "14px 14px",
             borderRadius: 10,
             border: "none",
             background: !canConfirm ? "#5b3a7a" : "#a855f7",
             color: "white",
             cursor: !canConfirm ? "not-allowed" : "pointer",
+            fontSize: 16,
+            fontWeight: 700,
           }}
         >
           Confirmar
@@ -315,12 +297,13 @@ export default function StaffPicker({
         <button
           onClick={limpar}
           style={{
-            padding: "10px 14px",
+            padding: "14px 14px",
             borderRadius: 10,
             border: "1px solid rgba(168,85,247,0.3)",
             background: "transparent",
             color: "white",
             cursor: "pointer",
+            fontSize: 16,
           }}
         >
           Limpar
@@ -329,7 +312,7 @@ export default function StaffPicker({
         {done && <div style={{ fontSize: 16 }}>{ok ? "✅ Correto!" : "❌ Errado."}</div>}
       </div>
 
-      <div style={{ marginTop: 10, opacity: 0.85, fontSize: 13 }}>
+      <div style={{ marginTop: 10, opacity: 0.85, fontSize: 13, lineHeight: 1.4 }}>
         <b>Alvo:</b>{" "}
         {mode === "chord"
           ? Array.from(new Set(target)).join(" - ")
@@ -370,7 +353,7 @@ function Row({
               onClick={() => onToggle(btn)}
               disabled={done}
               style={{
-                padding: "10px 0",
+                padding: "12px 0",
                 borderRadius: 10,
                 border: active
                   ? "1px solid rgba(168,85,247,0.95)"
@@ -379,6 +362,7 @@ function Row({
                 color: "white",
                 cursor: done ? "default" : "pointer",
                 fontWeight: 800,
+                fontSize: 15,
               }}
             >
               {btn.label}
