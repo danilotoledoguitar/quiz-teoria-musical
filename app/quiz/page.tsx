@@ -12,19 +12,11 @@ type Questao = {
   acf?: {
     categoria?: string;
     nivel?: Nivel | string;
-
-    // "partitura" / "multipla_escolha" / "acorde_interativo" / "escala_interativa"
     tipo?: string;
-
-    // se você ainda usa partitura
     modo_da_partitura?: "simples" | "completo";
     musicxml?: string;
-
-    // múltipla escolha
     opcoes_texto?: string;
     indice_da_correta?: string | number;
-
-    // interativo
     alvo_notas?: string;
     qtd_notas?: string | number;
   };
@@ -65,8 +57,7 @@ function labelCategoria(slug: string) {
 }
 
 export default function QuizPage() {
-
-    const token =
+  const token =
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("aluno")
       : null;
@@ -101,7 +92,7 @@ export default function QuizPage() {
       </main>
     );
   }
-  
+
   const [todas, setTodas] = useState<Questao[]>([]);
   const [carregando, setCarregando] = useState(true);
 
@@ -114,42 +105,51 @@ export default function QuizPage() {
   const [respondido, setRespondido] = useState(false);
   const [finalizado, setFinalizado] = useState(false);
 
-  // destaque múltipla escolha
   const [selecionada, setSelecionada] = useState<number | null>(null);
 
-  // erradas
   const [errosIds, setErrosIds] = useState<number[]>([]);
-
-  // modo
   const [modo, setModo] = useState<"normal" | "erradas">("normal");
   const [idsRevisao, setIdsRevisao] = useState<number[]>([]);
 
+  const [ultimoResultado, setUltimoResultado] = useState<number | null>(null);
+  const [melhorResultado, setMelhorResultado] = useState<number>(0);
+
   useEffect(() => {
-  async function carregar() {
-    try {
-      setCarregando(true);
+    async function carregar() {
+      try {
+        setCarregando(true);
 
-      const res = await fetch(
-        "https://danilotoledoguitar.com/wp-json/wp/v2/questoes?per_page=100",
-        { cache: "no-store" }
-      );
+        const res = await fetch(
+          "https://danilotoledoguitar.com/wp-json/wp/v2/questoes?per_page=100",
+          { cache: "no-store" }
+        );
 
-      if (!res.ok) {
-        throw new Error(`Erro ao carregar questões: ${res.status}`);
+        if (!res.ok) {
+          throw new Error(`Erro ao carregar questões: ${res.status}`);
+        }
+
+        const data = await res.json();
+        setTodas(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Erro ao buscar questões:", error);
+        setTodas([]);
+      } finally {
+        setCarregando(false);
       }
-
-      const data = await res.json();
-      setTodas(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Erro ao buscar questões:", error);
-      setTodas([]);
-    } finally {
-      setCarregando(false);
     }
-  }
 
-  carregar();
-}, []);
+    carregar();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const salvo = window.localStorage.getItem("dtg_melhor_resultado");
+
+    if (salvo) {
+      setMelhorResultado(Number(salvo));
+    }
+  }, []);
 
   const categorias = useMemo(() => {
     const set = new Set<string>();
@@ -160,7 +160,6 @@ export default function QuizPage() {
     return Array.from(set).sort();
   }, [todas]);
 
-  // base por categoria+nivel
   const baseQuestoes = useMemo(() => {
     if (!categoria || !nivel) return [];
     return todas.filter(
@@ -170,7 +169,6 @@ export default function QuizPage() {
     );
   }, [todas, categoria, nivel]);
 
-  // embaralhar perguntas automaticamente (estável por render, muda se base mudar)
   const baseQuestoesOrdenadas = useMemo(() => {
     const lista = [...baseQuestoes];
     for (let i = lista.length - 1; i > 0; i--) {
@@ -180,7 +178,6 @@ export default function QuizPage() {
     return lista;
   }, [baseQuestoes]);
 
-  // lista ativa: normal ou revisão
   const questoes = useMemo(() => {
     if (modo === "normal") return baseQuestoesOrdenadas;
 
@@ -189,7 +186,6 @@ export default function QuizPage() {
     return baseQuestoesOrdenadas.filter((q) => set.has(q.id));
   }, [baseQuestoesOrdenadas, modo, idsRevisao]);
 
-  // reset ao trocar categoria ou nível
   useEffect(() => {
     setIndice(0);
     setPontos(0);
@@ -197,10 +193,10 @@ export default function QuizPage() {
     setRespondido(false);
     setFinalizado(false);
     setSelecionada(null);
-
     setErrosIds([]);
     setModo("normal");
     setIdsRevisao([]);
+    setUltimoResultado(null);
   }, [categoria, nivel]);
 
   const questao = questoes[indice];
@@ -212,7 +208,6 @@ export default function QuizPage() {
     return Number.isFinite(n) ? n : 0;
   }, [questao?.acf?.indice_da_correta]);
 
-  // opções múltipla escolha (embaralhadas mantendo o índice original)
   const opcoes = useMemo(() => {
     const txt = questao?.acf?.opcoes_texto || "";
     const lista = txt
@@ -228,7 +223,6 @@ export default function QuizPage() {
     return shuffle(comIndiceOriginal);
   }, [questao?.acf?.opcoes_texto, questao?.id]);
 
-  // interativo
   const isAcordeInterativo = questao?.acf?.tipo === "acorde_interativo";
   const isEscalaInterativa = questao?.acf?.tipo === "escala_interativa";
   const isInterativo = isAcordeInterativo || isEscalaInterativa;
@@ -237,17 +231,19 @@ export default function QuizPage() {
   const qtdNotasRaw = questao?.acf?.qtd_notas;
 
   const maxNotes = useMemo(() => {
-    const raw = qtdNotasRaw;
-    if (raw !== undefined && raw !== null && String(raw).trim() !== "") {
-      const n = Number(raw);
+    if (
+      qtdNotasRaw !== undefined &&
+      qtdNotasRaw !== null &&
+      String(qtdNotasRaw).trim() !== ""
+    ) {
+      const n = Number(qtdNotasRaw);
       if (Number.isFinite(n) && n > 0) return n;
     }
-    // fallback: contar linhas do alvo_notas
-    const n = alvoNotas
+
+    return alvoNotas
       .split(/\n+/)
       .map((s) => s.trim())
       .filter(Boolean).length;
-    return n;
   }, [qtdNotasRaw, alvoNotas]);
 
   function registrarResultado(ok: boolean) {
@@ -260,7 +256,9 @@ export default function QuizPage() {
     if (ok) {
       setPontos((p) => p + 1);
     } else {
-      setErrosIds((prev) => (prev.includes(questao.id) ? prev : [...prev, questao.id]));
+      setErrosIds((prev) =>
+        prev.includes(questao.id) ? prev : [...prev, questao.id]
+      );
     }
   }
 
@@ -274,15 +272,34 @@ export default function QuizPage() {
   }
 
   function proxima() {
-    setFeedback(null);
-    setRespondido(false);
-    setSelecionada(null);
-
     const ultima = indice >= questoes.length - 1;
+
     if (ultima) {
+      const resultadoFinal = pontos;
+
+      setUltimoResultado(resultadoFinal);
+
+      if (typeof window !== "undefined") {
+        const melhorSalvo = Number(
+          window.localStorage.getItem("dtg_melhor_resultado") || "0"
+        );
+
+        if (resultadoFinal > melhorSalvo) {
+          window.localStorage.setItem(
+            "dtg_melhor_resultado",
+            String(resultadoFinal)
+          );
+          setMelhorResultado(resultadoFinal);
+        }
+      }
+
       setFinalizado(true);
       return;
     }
+
+    setFeedback(null);
+    setRespondido(false);
+    setSelecionada(null);
     setIndice((i) => i + 1);
   }
 
@@ -296,6 +313,7 @@ export default function QuizPage() {
     setFinalizado(false);
     setSelecionada(null);
     setErrosIds([]);
+    setUltimoResultado(null);
   }
 
   function refazerErradas() {
@@ -309,8 +327,7 @@ export default function QuizPage() {
     setRespondido(false);
     setFinalizado(false);
     setSelecionada(null);
-
-    // limpa erros para poder revisar de novo
+    setUltimoResultado(null);
     setErrosIds([]);
   }
 
@@ -322,8 +339,6 @@ export default function QuizPage() {
   function voltarNiveis() {
     setNivel(null);
   }
-
-  // ====== TELAS ======
 
   if (carregando) {
     return (
@@ -354,7 +369,7 @@ export default function QuizPage() {
           margin: "0 auto",
         }}
       >
-        <h1 style={{ color: "#a855f7" }}>Treino de Teoria</h1>
+        <h1 style={{ color: "#a855f7" }}>Treino de Teoria Musical</h1>
         <p>
           Não encontrei questões no WordPress. Verifique se você tem questões
           publicadas e se a API está funcionando.
@@ -363,7 +378,6 @@ export default function QuizPage() {
     );
   }
 
-  // Tela 1: categoria
   if (!categoria) {
     if (categorias.length === 0) {
       return (
@@ -384,7 +398,7 @@ export default function QuizPage() {
           </p>
           <p style={{ opacity: 0.85 }}>
             Edite uma questão no WordPress e selecione um valor no campo{" "}
-            <b>Categoria</b> (ex: escalas). Depois recarregue esta página.
+            <b>Categoria</b>.
           </p>
         </main>
       );
@@ -446,7 +460,6 @@ export default function QuizPage() {
     );
   }
 
-  // Tela 2: nível
   if (!nivel) {
     const niveis: Nivel[] = ["iniciante", "intermediario", "avancado"];
 
@@ -524,7 +537,6 @@ export default function QuizPage() {
     );
   }
 
-  // Sem questões (normal/revisão)
   if (questoes.length === 0) {
     return (
       <main
@@ -543,8 +555,8 @@ export default function QuizPage() {
           <p>Não há questões para revisar.</p>
         ) : (
           <p>
-            Não encontrei questões para <b>{labelCategoria(categoria)}</b> no nível{" "}
-            <b>{labelNivel(nivel)}</b>.
+            Não encontrei questões para <b>{labelCategoria(categoria)}</b> no
+            nível <b>{labelNivel(nivel)}</b>.
           </p>
         )}
 
@@ -581,7 +593,6 @@ export default function QuizPage() {
     );
   }
 
-  // Tela final
   if (finalizado) {
     return (
       <main
@@ -603,7 +614,8 @@ export default function QuizPage() {
           </h1>
 
           <p style={{ opacity: 0.9, marginTop: 0 }}>
-            <b>{labelCategoria(categoria)}</b> · Nível: <b>{labelNivel(nivel)}</b>
+            <b>{labelCategoria(categoria)}</b> · Nível:{" "}
+            <b>{labelNivel(nivel)}</b>
             {modo === "erradas" ? " · Revisão: erradas" : ""}
           </p>
 
@@ -617,7 +629,15 @@ export default function QuizPage() {
             }}
           >
             <div style={{ fontSize: 18 }}>
-              Pontuação: <b>{pontos}</b> / {questoes.length}
+              Pontuação: <b>{ultimoResultado ?? pontos}</b> / {questoes.length}
+            </div>
+
+            <div style={{ marginTop: 10, opacity: 0.85 }}>
+              Último resultado: <b>{ultimoResultado ?? pontos}</b>
+            </div>
+
+            <div style={{ marginTop: 6, opacity: 0.85 }}>
+              Melhor resultado: <b>{melhorResultado}</b>
             </div>
 
             {modo === "normal" && (
@@ -715,7 +735,6 @@ export default function QuizPage() {
     );
   }
 
-  // ===== TELA QUIZ =====
   const titulo = decodeHtml(questao?.title?.rendered || "Questão");
   const progress = questoes.length > 0 ? ((indice + 1) / questoes.length) * 100 : 0;
 
@@ -755,7 +774,6 @@ export default function QuizPage() {
         </div>
       </header>
 
-      {/* Barra de progresso */}
       <div style={{ marginBottom: 14 }}>
         <div
           style={{
@@ -826,7 +844,6 @@ export default function QuizPage() {
       <section style={{ marginBottom: 18 }}>
         <h2 style={{ margin: "8px 0 14px 0" }}>{titulo}</h2>
 
-        {/* Se quiser mostrar partitura de apoio */}
         {questao?.acf?.tipo === "partitura" && questao?.acf?.musicxml && (
           <Score
             musicXML={questao.acf.musicxml}
@@ -836,7 +853,6 @@ export default function QuizPage() {
       </section>
 
       <section>
-        {/* Interativo */}
         {isInterativo ? (
           <StaffPicker
             mode={isAcordeInterativo ? "chord" : "scale"}
@@ -848,8 +864,8 @@ export default function QuizPage() {
           <>
             {opcoes.length === 0 ? (
               <p style={{ opacity: 0.8 }}>
-                Esta questão ainda não tem opções. Preencha <b>opcoes_texto</b> no
-                WordPress (uma opção por linha).
+                Esta questão ainda não tem opções. Preencha <b>opcoes_texto</b>{" "}
+                no WordPress.
               </p>
             ) : (
               <div style={{ display: "grid", gap: 10 }}>
@@ -858,7 +874,9 @@ export default function QuizPage() {
                   const ehSelecionada = op.originalIndex === selecionada;
 
                   let border = "1px solid rgba(168,85,247,0.25)";
-                  let bg = respondido ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)";
+                  let bg = respondido
+                    ? "rgba(255,255,255,0.06)"
+                    : "rgba(255,255,255,0.03)";
 
                   if (respondido && ehCorreta) {
                     border = "1px solid rgba(34,197,94,0.8)";
@@ -882,7 +900,8 @@ export default function QuizPage() {
                         background: bg,
                         color: "white",
                         cursor: respondido ? "default" : "pointer",
-                        opacity: respondido && !ehSelecionada && !ehCorreta ? 0.75 : 1,
+                        opacity:
+                          respondido && !ehSelecionada && !ehCorreta ? 0.75 : 1,
                       }}
                     >
                       {op.texto}
@@ -894,7 +913,6 @@ export default function QuizPage() {
           </>
         )}
 
-        {/* Feedback */}
         {feedback && (
           <div style={{ marginTop: 14, fontSize: 16 }}>
             {feedback === "certo" ? "✅ Correto!" : "❌ Errado."}
