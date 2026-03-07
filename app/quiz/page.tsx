@@ -88,20 +88,31 @@ export default function QuizPage() {
   const [idsRevisao, setIdsRevisao] = useState<number[]>([]);
 
   useEffect(() => {
-    async function carregar() {
-      try {
-        setCarregando(true);
-        const res = await fetch(
-          "https://danilotoledoguitar.com/wp-json/wp/v2/questoes?per_page=100"
-        );
-        const data = await res.json();
-        setTodas(Array.isArray(data) ? data : []);
-      } finally {
-        setCarregando(false);
+  async function carregar() {
+    try {
+      setCarregando(true);
+
+      const res = await fetch(
+        "https://danilotoledoguitar.com/wp-json/wp/v2/questoes?per_page=100",
+        { cache: "no-store" }
+      );
+
+      if (!res.ok) {
+        throw new Error(`Erro ao carregar questões: ${res.status}`);
       }
+
+      const data = await res.json();
+      setTodas(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Erro ao buscar questões:", error);
+      setTodas([]);
+    } finally {
+      setCarregando(false);
     }
-    carregar();
-  }, []);
+  }
+
+  carregar();
+}, []);
 
   const categorias = useMemo(() => {
     const set = new Set<string>();
