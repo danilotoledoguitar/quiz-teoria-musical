@@ -65,6 +65,43 @@ function labelCategoria(slug: string) {
 }
 
 export default function QuizPage() {
+
+    const token =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("aluno")
+      : null;
+
+  if (token !== "dtg2025") {
+    return (
+      <main
+        style={{
+          minHeight: "100vh",
+          background: "#0d0d0d",
+          color: "white",
+          padding: 24,
+          fontFamily: "Arial, sans-serif",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 520,
+            textAlign: "center",
+            border: "1px solid rgba(168,85,247,0.25)",
+            borderRadius: 16,
+            padding: 24,
+            background: "rgba(255,255,255,0.03)",
+          }}
+        >
+          <h2 style={{ color: "#a855f7", marginTop: 0 }}>Acesso restrito</h2>
+          <p>Este quiz está disponível apenas para alunos.</p>
+        </div>
+      </main>
+    );
+  }
+  
   const [todas, setTodas] = useState<Questao[]>([]);
   const [carregando, setCarregando] = useState(true);
 
