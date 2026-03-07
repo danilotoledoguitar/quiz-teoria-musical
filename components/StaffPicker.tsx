@@ -386,12 +386,7 @@ export default function StaffPicker({
         {done && <div style={{ fontSize: 16 }}>{ok ? "✅ Correto!" : "❌ Errado."}</div>}
       </div>
 
-      <div style={{ marginTop: 10, opacity: 0.85, fontSize: 13, lineHeight: 1.4 }}>
-        <b>Alvo:</b>{" "}
-        {mode === "chord"
-          ? targetOriginal.join(" - ")
-          : targetOriginal.join(" - ")}
-      </div>
+      
     </div>
   );
 }
