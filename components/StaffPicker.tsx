@@ -16,7 +16,7 @@ function normalizeNote(input: string) {
   return `${letter}${accidental}`;
 }
 
-// normalização enharmônica para comparar respostas
+// Normalização enharmônica só para VALIDAÇÃO
 const CANONICAL_MAP: Record<string, string> = {
   C: "C",
   "B#": "C",
@@ -127,7 +127,7 @@ export default function StaffPicker({
   const [done, setDone] = useState(false);
   const [ok, setOk] = useState<boolean | null>(null);
 
-  // reseta completamente quando muda a questão
+  // Reset completo ao trocar de exercício
   useEffect(() => {
     setPicked([]);
     setDone(false);
@@ -158,25 +158,51 @@ export default function StaffPicker({
     return lines;
   }
 
-  // acorde: 1ª nota mais grave e as outras sobem
-  function indexForOrder(order: number) {
-    const base = 12;
-    const step = 2;
-    return base - order * step;
+  // Região-base melhor para a FUNDAMENTAL do acorde na clave de sol
+  function baseIndexForRootLabel(label: string) {
+    const root = normalizeNote(label);
+
+    const map: Record<string, number> = {
+      C: 10,
+      "C#": 10,
+      Db: 10,
+
+      D: 9,
+      "D#": 9,
+      Eb: 9,
+
+      E: 8,
+      Fb: 8,
+
+      F: 7,
+      "F#": 7,
+      Gb: 7,
+      "E#": 7,
+
+      G: 6,
+      "G#": 6,
+      Ab: 6,
+
+      A: 5,
+      "A#": 5,
+      Bb: 5,
+
+      B: 4,
+      Cb: 4,
+      "B#": 3,
+    };
+
+    return map[root] ?? 8;
   }
 
-  // escala/melodia: posição correta pela LETRA na clave de sol
-  // F top line = 0
-  // E top space = 1
-  // D = 2
-  // C = 3
-  // B middle line = 4
-  // A = 5
-  // G = 6
-  // F = 7
-  // E bottom line = 8
-  // D = 9
-  // C = 10
+  // Empilha o acorde em terças visuais a partir da fundamental
+  function indexForChord(label: string, order: number, rootLabel: string) {
+    const base = baseIndexForRootLabel(rootLabel);
+    return base - order * 2;
+  }
+
+  // Desenho de escala / melodia pela LETRA da nota na clave de sol
+  // F topo = 0 ... E linha inferior = 8, D abaixo = 9, C abaixo = 10
   function indexForLabel(label: string) {
     const letter = normalizeNote(label)[0];
 
@@ -248,9 +274,13 @@ export default function StaffPicker({
   const canConfirm = picked.length === maxNotes && !done;
 
   const notesForDraw = useMemo(() => {
+    const rootLabel = picked[0]?.label || "C";
+
     return picked.map((p) => {
       const index =
-        mode === "chord" ? indexForOrder(p.order) : indexForLabel(p.label);
+        mode === "chord"
+          ? indexForChord(p.label, p.order, rootLabel)
+          : indexForLabel(p.label);
 
       return { ...p, index };
     });
@@ -385,8 +415,6 @@ export default function StaffPicker({
 
         {done && <div style={{ fontSize: 16 }}>{ok ? "✅ Correto!" : "❌ Errado."}</div>}
       </div>
-
-      
     </div>
   );
 }
